@@ -2,6 +2,7 @@ import os
 from datetime import timedelta
 from pathlib import Path
 from dotenv import load_dotenv
+import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
@@ -53,17 +54,26 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "adagu_kadai.wsgi.application"
 
+# DATABASES = {
+#     # "default": {
+#     #     "ENGINE": "django.db.backends.mysql",
+#     #     "NAME": os.getenv("DB_NAME", "adagu_kadai_db"),
+#     #     "USER": os.getenv("DB_USER", "root"),
+#     #     "PASSWORD": os.getenv("DB_PASSWORD", ""),
+#     #     "HOST": os.getenv("DB_HOST", "127.0.0.1"),
+#     #     "PORT": os.getenv("DB_PORT", "3306"),
+#     #     "OPTIONS": {"charset": "utf8mb4"},
+#     # }
+    
+# }
+
+
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.mysql",
-        "NAME": os.getenv("DB_NAME", "adagu_kadai_db"),
-        "USER": os.getenv("DB_USER", "root"),
-        "PASSWORD": os.getenv("DB_PASSWORD", ""),
-        "HOST": os.getenv("DB_HOST", "127.0.0.1"),
-        "PORT": os.getenv("DB_PORT", "3306"),
-        "OPTIONS": {"charset": "utf8mb4"},
-    }
+    "default": dj_database_url.config(
+        conn_max_age=600
+    )
 }
+
 
 AUTH_PASSWORD_VALIDATORS = []
 LANGUAGE_CODE = "en-us"
@@ -86,7 +96,14 @@ SIMPLE_JWT = {
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
 }
 
-CORS_ALLOWED_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")]
+CORS_ALLOWED_ORIGINS = [
+    o.strip()
+    for o in os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:3000,http://127.0.0.1:3000,https://my-shop-seven-vert.vercel.app"
+    ).split(",")
+    if o.strip()
+]
 
 # Due date-ku evlo naal munnadi warning kaattanum
 ALERT_DAYS = int(os.getenv("ALERT_DAYS", "7"))
